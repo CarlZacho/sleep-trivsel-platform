@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Søvn & Trivsel — Detaljeret Udviklingsplatform</title>
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background-color: #050516;
+    color: #e3e3e3;
+    margin: 0;
+    overflow-x: hidden;
+}
+header {
+    background: linear-gradient(#12122e, #050516);
+    padding: 25px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.7);
+}
+#moon { position:absolute; right:25px; top:25px; font-size:35px; }
+#creators { position:absolute; left:25px; top:25px; font-size:13px; color:#aaa; }
+.star { position:absolute; color:white; font-size:2px; opacity:0.8; }
+section {
+    background-color: rgba(25,25,55,0.9);
+    margin: 25px auto;
+    padding: 25px;
+    max-width: 700px;
+    border-radius: 18px;
+    display: none;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+}
+button { padding: 12px 25px; background-color: #3d78ff; color: white; border: none; border-radius: 8px; cursor: pointer; transition: .3s; }
+button:hover { transform:scale(1.05); background-color:#5d8aff; }
+.mode-btn { background-color:#222; margin:8px; border-radius:10px; }
+input, select, textarea { width:100%; padding:10px; margin:5px 0; border-radius:8px; background-color:#1a1a2d; border:none; color:white; }
+#chat-box { height: 260px; background:#1b1b2d; border-radius:15px; padding:15px; overflow-y:auto; }
+.msg-user { background:#394b75; padding:10px; margin:8px 0; border-radius:10px; max-width:75%; }
+.msg-ai { background:#26263d; padding:10px; margin:8px 0; border-radius:10px; border:1px solid #555; max-width:75%; font-family: monospace; }
+canvas { margin-top:20px; }
+</style>
+</head>
+<body>
+<header>
+<h1>Søvn & Trivsel Udviklingsplatform</h1>
+<div id="creators">Made by Felix Herzog, Carl Zacho and Marius Toft</div>
+<div id="moon">🌙</div>
+</header>
+<script>
+for(let i=0;i<80;i++){
+    let s=document.createElement('div');
+    s.className='star';
+    s.style.top=Math.random()*window.innerHeight+'px';
+    s.style.left=Math.random()*window.innerWidth+'px';
+    document.body.appendChild(s);
+}
+</script>
+<div style="text-align:center; margin-top:20px;">
+    <button class="mode-btn" onclick="showSection('sleep-section')">Søvnregistrering</button>
+    <button class="mode-btn" onclick="showSection('mood-section')">Trivselsmåling</button>
+    <button class="mode-btn" onclick="showSection('overview-section')">Oversigt</button>
+    <button class="mode-btn" onclick="showSection('ai-section')">AI Assistent</button>
+    <button class="mode-btn" onclick="showSection('sleep-education')">Søvn & Trivsel Viden</button>
+</div>
+
+<section id="sleep-section">
+<h2>Registrer din søvn</h2>
+<label for="age">Vælg din alder:</label>
+<select id="age">
+<option value="13">13</option><option value="14">14</option><option value="15">15</option>
+<option value="16">16</option><option value="17">17</option><option value="18">18</option>
+<option value="19+">19+</option>
+</select>
+<label for="bedtime">Gå i seng:</label>
+<input type="time" id="bedtime">
+<label for="waketime">Stå op:</label>
+<input type="time" id="waketime">
+<button onclick="saveSleep()">Gem</button>
+<p id="sleep-tip"></p>
+</section>
+
+<section id="mood-section">
+<h2>Trivselsmåling</h2>
+<p>Vurder din dag i detaljer:</p>
+<label>Energi:</label>
+<input type="range" min="1" max="5" id="energy" oninput="energyVal.textContent=value"><span id="energyVal">3</span>
+<label>Humør:</label>
+<input type="range" min="1" max="5" id="mood" oninput="moodVal.textContent=value"><span id="moodVal">3</span>
+<label>Stress:</label>
+<input type="range" min="1" max="5" id="stress" oninput="stressVal.textContent=value"><span id="stressVal">3</span>
+<label>Motivation:</label>
+<input type="range" min="1" max="5" id="motivation" oninput="motivationVal.textContent=value"><span id="motivationVal">3</span>
+<button onclick="saveMood()">Gem</button>
+<canvas id="moodChart" width="500" height="200"></canvas>
+</section>
+
+<section id="overview-section">
+<h2>Oversigt</h2>
+<canvas id="sleepChart" width="500" height="200"></canvas>
+</section>
+
+<section id="ai-section">
+<div id="ai-avatar" style="font-size:48px; text-align:center;">🤖</div>
+<h2>AI Assistent (kun søvn & trivsel)</h2>
+<div id="chat-box"></div>
+<textarea id="ai-input" placeholder="Stil et spørgsmål om søvn eller trivsel..."></textarea>
+<button onclick="sendMessage()">Send</button>
+</section>
+
+<section id="sleep-education">
+<h2>Søvn & Trivsel Viden</h2>
+<div class="flex justify-center mb-6">
+<img src="/mnt/data/Skærmbillede 2025-12-10 085849.png" alt="10 vaner til bedre søvn" class="max-w-xs rounded-lg shadow-lg border border-[#2a3b5d]" />
+</div>
+<p>Søvn påvirker både din hjerne, krop og trivsel på mange niveauer. Her får du en komplet guide:</p>
+<h3>Søvnstadier</h3>
+<ul>
+<li>Stage 1-2: Let søvn, forberedelse til dybere søvn</li>
+<li>Stage 3: Dyb søvn, fysisk restitution, væksthormoner frigives</li>
+<li>REM: Drømmefase, emotionel regulering, hukommelseskonsolidering</li>
+</ul>
+<h3>Sammenhæng mellem søvn og trivsel</h3>
+<p>God søvn forbedrer humør, energi, koncentration og sociale relationer. Dårlig søvn kan føre til irritabilitet, lav motivation og nedsat trivsel.</p>
+<h3>Søvnbehov</h3>
+<p>Teenagere: 8-10 timer | Voksne: 7-9 timer</p>
+<h3>Søvnhygiejne</h3>
+<p>Faste sengetider, mørkt og roligt soveværelse, ingen skærme før sengetid, fysisk aktivitet og afslapning.</p>
+<h3>Tips når du sover under gennemsnittet</h3>
+<ul>
+<li>Faste sengetider</li>
+<li>Undgå koffein sent på dagen</li>
+<li>Mørkt, køligt soveværelse</li>
+<li>Afslapning før sengetid (dyb vejrtrækning, meditation, let stræk)</li>
+<li>Reducer skærmtid 1 time før sengetid</li>
+<li>Fysisk aktivitet i løbet af dagen</li>
+<li>Noter tanker eller bekymringer før sengetid</li>
+<li>Undgå alkohol før sengetid</li>
+<li>Aftenrutine der signalerer søvn</li>
+<li>Korte powernaps tidligere på dagen, men ikke sent</li>
+</ul>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+let sleepData = JSON.parse(localStorage.getItem('sleepData')) || [];
+let moodData = JSON.parse(localStorage.getItem('moodData')) || [];
+let sleepChart, moodChart;
+
+function showSection(id){
+    ['sleep-section','mood-section','overview-section','ai-section','sleep-education'].forEach(s=>{
+        document.getElementById(s).style.display = s===id ? 'block' : 'none';
+    });
+}
+
+function saveSleep(){
+    const bed = document.getElementById('bedtime').value;
+    const wake = document.getElementById('waketime').value;
+    const age = document.getElementById('age').value;
+    if(!bed || !wake){ alert('Udfyld begge tider'); return; }
+    const hours = ((parseInt(wake.split(':')[0]) - parseInt(bed.split(':')[0]) + 24) % 24);
+    sleepData.push({bed,wake,age,hours});
+    localStorage.setItem('sleepData', JSON.stringify(sleepData));
+    let tip = document.getElementById('sleep-tip');
+    if(hours<7) tip.textContent=`Din søvn på ${hours} timer er lav. Her er tips: faste tider, mørkt værelse, afslapning, undgå skærm og koffein.`;
+    else if(hours>=7 && hours<9) tip.textContent=`Din søvn på ${hours} timer er god. Hold faste tider og roligt miljø.`;
+    else tip.textContent=`Du har sovet ${hours} timer. Overvej om du har for meget søvn eller ujævn døgnrytme.`;
+    updateSleepChart();
+}
+
+function updateSleepChart(){
+    if(sleepChart) sleepChart.destroy();
+    const ctx=document.getElementById('sleepChart').getContext('2d');
+    sleepChart=new Chart(ctx,{type:'line',data:{labels:sleepData.map((d,i)=>`Dag ${i+1}`),datasets:[{label:'Søvntimer',data:sleepData.map(d=>d.hours),borderColor:'cyan',tension:0.3,fill:false}]},options:{scales:{y:{beginAtZero:true,max:12}}}});
+}
+
+function saveMood(){
+    let entry={energy: parseInt(energy.value),mood: parseInt(mood.value),stress: parseInt(stress.value),motivation: parseInt(motivation.value)};
+    moodData.push(entry);
+    localStorage.setItem('moodData', JSON.stringify(moodData));
+    updateMoodChart();
+}
+
+function updateMoodChart(){
+    if(moodChart) moodChart.destroy();
+    const ctx=document.getElementById('moodChart').getContext('2d');
+    moodChart=new Chart(ctx,{type:'radar',data:{labels:['Energi','Humør','Stress','Motivation'],datasets:[{label:'Seneste måling',data:Object.values(moodData[moodData.length-1]||{energy:0,mood:0,stress:0,motivation:0}),borderColor:'yellow',backgroundColor:'rgba(255,255,0,0.2)'}]}});
+}
+
+/* ---------- AI v4.0: Kun søvn & trivsel, dynamisk svar ---------- */
+async function sendMessage(){
+    const input=document.getElementById('ai-input');
+    const question=input.value.trim();
+    if(!question) return;
+    addMsg('user', question);
+    input.value='';
+    // Placeholder for API-kald
+    let answer = await getSleepAnswer(question);
+    addMsg('ai', answer);
+}
+
+function addMsg(type,text){
+    const box=document.getElementById('chat-box');
+    const div=document.createElement('div');
+    div.className=type==='user'?'msg-user':'msg-ai';
+    if(type==='ai'){ typeWriter(div,text,0); }
+    else{ div.textContent=text; }
+    box.appendChild(div);
+    box.scrollTop=box.scrollHeight;
+}
+
+function typeWriter(el,text,i){
+    if(i<text.length){ el.textContent+=text.charAt(i); setTimeout(()=>typeWriter(el,text,i+1),15); }
+}
+
+// Simuleret API-funktion: her kan du forbinde til en rigtig AI med internetadgang
+async function getSleepAnswer(question){
+    // I praksis kalder du OpenAI API eller anden AI-service her
+    return `Her er et detaljeret svar om søvn og trivsel på dit spørgsmål: '${question}'. \n\n- Sørg for at have faste sengetider.\n- Hold dit soveværelse mørkt og roligt.\n- Undgå koffein og skærm før sengetid.\n- Følg dine trivselsmålinger for at justere rutiner.\n- Husk at både dyb søvn og REM-søvn er vigtige for krop og hjerne.`;
+}
+
+showSection('sleep-section');
+updateSleepChart();
+updateMoodChart();
+</script>
+</body>
+</html>
